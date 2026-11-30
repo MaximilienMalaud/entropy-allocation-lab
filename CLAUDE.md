@@ -52,18 +52,22 @@ volatility and correlation? The full scope, hypotheses H1–H5 and safeguards ar
   ⑤ trough ending higher, ⑥ trough ending lower. Hand exercise on `3,5,2,8,9,4,6,7`: H = 1.918 bit,
   normalised 0.742 (correct). Understood: invariance to scale (×10), and a monotonic series gives 0.
   The journal has a "Leçon 2" section marked "en cours".
-- **Next (the author will resume on the laptop):** prepare `notebooks/02_permutation_entropy.ipynb`
-  on the same model as notebook 01 (building blocks first, then the function, then checks against
-  the hand results, then a mini-challenge). The checks to include:
-  (1) reproduce 0.742 on `[3,5,2,8,9,4,6,7]` and 0.580 on `[4,7,9,10,6,11]`;
-  (2) the same value after multiplying the series by 10;
-  (3) series A (`+1,-1` alternating) versus series B (`+1,+1,-1,+1,-1,-1,-1,+1,+1,-1`), which contain
-      ties: break them by order of appearance (`np.argsort(..., kind="stable")`) and explain this rule;
-  (4) shuffling a series changes its permutation entropy but not its Shannon entropy.
-  Then complete the journal's "Leçon 2" section, then lesson 3 (spectral entropy of a correlation
-  matrix), then the author's own summary notes.
+- 2026-11-30 (desktop): `notebooks/02_permutation_entropy.ipynb` was created and tested. Expected
+  outputs: check 1 gives 0.742 and 0.580; check 2 is unchanged by ×10; check 3 gives A = 0.387 and
+  B = 0.834 (Shannon = 1 for both); check 4 gives A shuffled = 0.580. The whole notebook at once was
+  too much, so we went **one cell at a time**, linking each piece of code to a hand step. Covered so far:
+  `np.argsort` (the "runners and bib numbers" image), the `PATTERN_NAMES` dictionary (like VLOOKUP),
+  slicing `x[i:i+3]` (end excluded), `Counter` (like COUNTIF), the assembled function, and check 1.
+  Known limitation to mention: in series B, a tied window such as `-1,-1,-1` is classified as "① rise"
+  (an artefact of the stable tie-breaking rule); ties are rare in real returns.
+- **Next:** continue the notebook one cell at a time: check 2 (×10), check 3 (A vs B, ask for a
+  prediction first), check 4 (shuffle), then the mini-challenge (noise ≈ 1, sine wave low, predict
+  first). Then complete the journal's "Leçon 2" section, the Phase 1 comprehension check, lesson 3
+  (spectral entropy of a correlation matrix), and the author's own summary notes.
 - Teaching style: concrete images, worked tables and step-by-step guidance; prefer simple yes/no
-  questions to open fill-in-the-blank prompts.
+  questions to open fill-in-the-blank prompts. For code, go **one notebook cell at a time**: link each
+  piece of code to the hand step the author already knows, and introduce at most one new Python
+  concept per message.
 
 ## Technical setup
 

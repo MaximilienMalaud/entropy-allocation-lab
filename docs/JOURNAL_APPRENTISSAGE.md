@@ -150,7 +150,7 @@ Notebook : `notebooks/01_shannon_entropy.ipynb`
 
 ### Leçon 2 : l'entropie de permutation (28/11/2026, en cours)
 
-*La théorie et l'exercice à la main sont faits ; le code reste à faire.*
+*La théorie et l'exercice à la main sont faits. Pour le code, la vérification 1 est faite ; les vérifications 2 à 4 et le mini-défi restent à faire.*
 
 #### L'idée
 
@@ -199,3 +199,22 @@ C'est la même formule que Shannon, mais appliquée aux **motifs** au lieu des �
 4. **Les égalités** (plusieurs fois la même valeur dans une fenêtre) demandent une règle pour départager les valeurs. Elles sont rares sur de vrais rendements, mais présentes dans les séries A et B.
 
 **À dire en entretien** : *« L'entropie de permutation ne regarde que l'ordre relatif des rendements, jamais leur taille. Elle est donc robuste aux valeurs extrêmes, et elle capte des régularités de séquence que la volatilité ne voit pas. »*
+
+#### Python : le code refait mes 3 étapes manuelles (30/11/2026)
+
+| Étape à la main | Outil Python | Image pour s'en souvenir |
+|---|---|---|
+| 1. Découper en fenêtres de 3 jours | `x[i : i + 3]` (découpage) | Sélectionner 3 cellules consécutives dans Excel |
+| 2. Reconnaître le motif | `np.argsort(fenêtre)` donne le code ; `PATTERN_NAMES[code]` donne le nom | Ranger des coureurs du plus petit au plus grand et lire leurs dossards ; puis une RECHERCHEV |
+| 3. Compter, puis appliquer Shannon | `Counter(...)`, puis `shannon_entropy(...)` | NB.SI dans Excel |
+
+- **`np.argsort`** renvoie les **positions** des valeurs, de la plus petite à la plus grande. `[3, 5, 2]` donne `[2, 0, 1]` : la plus petite valeur est en position 2, puis en position 0, puis en position 1. Ce code ne dépend que de la **forme** : `[30, 50, 20]` donne le même. Chacun des 6 motifs a son code. Par exemple, `[2, 1, 3]` (motif ⑤) donne `(1, 0, 2)`.
+- **Python numérote les positions à partir de 0.** La position 0 correspond au jour 1.
+- **Un dictionnaire** est une table de correspondance, `{clé: valeur}`, qu'on interroge avec `table[clé]`. Par exemple, `PATTERN_NAMES[(2, 0, 1)]` renvoie `"④ peak, ends lower"`.
+- **Le découpage** `x[début:fin]` **exclut la position de fin**. Avec `x = [3, 5, 2, 8, 9, 4, 6, 7]`, `x[2:5]` donne `[2, 8, 9]`, ma fenêtre 3.
+- **Une boucle `for`** répète la même opération sur chaque fenêtre, comme on tire une formule vers le bas dans Excel.
+- **`Counter`** compte les occurrences de chaque élément d'une liste et n'affiche pas les éléments absents. Ce n'est pas gênant : un motif absent a p = 0, et la fonction de Shannon retire les zéros.
+- **`permutation_entropy(series)`** assemble le tout : codes des fenêtres → comptage → probabilités → Shannon → division par log₂(3!) = 2,585.
+- **Vérifié dans le notebook** : le code retrouve mes motifs (④, ⑤, ①, ④, ⑥, ①), ainsi que H = 1,918 et 0,742. Il retrouve aussi 0,580 pour l'exemple corrigé, et 0 pour une série toujours croissante.
+
+Notebook : `notebooks/02_permutation_entropy.ipynb`
