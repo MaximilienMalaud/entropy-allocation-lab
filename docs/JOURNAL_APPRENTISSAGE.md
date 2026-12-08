@@ -148,9 +148,9 @@ Notebook : `notebooks/01_shannon_entropy.ipynb`
 
 ---
 
-### Leçon 2 : l'entropie de permutation (28/11/2026, en cours)
+### Leçon 2 : l'entropie de permutation (du 28/11 au 08/12/2026)
 
-*La théorie et l'exercice à la main sont faits. Pour le code, la vérification 1 est faite ; les vérifications 2 à 4 et le mini-défi restent à faire.*
+*Leçon terminée le 08/12/2026 : théorie, exercice à la main, code, 4 vérifications et mini-défi.*
 
 #### L'idée
 
@@ -216,5 +216,37 @@ C'est la même formule que Shannon, mais appliquée aux **motifs** au lieu des �
 - **`Counter`** compte les occurrences de chaque élément d'une liste et n'affiche pas les éléments absents. Ce n'est pas gênant : un motif absent a p = 0, et la fonction de Shannon retire les zéros.
 - **`permutation_entropy(series)`** assemble le tout : codes des fenêtres → comptage → probabilités → Shannon → division par log₂(3!) = 2,585.
 - **Vérifié dans le notebook** : le code retrouve mes motifs (④, ⑤, ①, ④, ⑥, ①), ainsi que H = 1,918 et 0,742. Il retrouve aussi 0,580 pour l'exemple corrigé, et 0 pour une série toujours croissante.
+- **`series.std()`** calcule l'écart-type, c'est-à-dire la volatilité. C'est l'équivalent d'ECARTYPE.P dans Excel.
+- **`np.mean(series > 0)`** donne la part de jours en hausse. `True` compte pour 1 et `False` pour 0, donc la moyenne est une proportion.
+- **`rng = np.random.default_rng(42)`** fixe le hasard, pour que le résultat soit **reproductible** : quelqu'un qui relance le code obtient les mêmes chiffres. Le nombre choisi n'a pas d'importance. **`rng.permutation(x)`** mélange une série au hasard : c'est le « secouer le sac ».
+- **Après une pause**, Python a tout oublié. Il faut cliquer sur **« Run All »** avant de continuer, sinon on obtient `NameError: name '...' is not defined`.
+- **Les f-strings** permettent d'afficher un résultat arrondi : `print(f"résultat : {valeur:.3f}")` affiche 3 décimales.
+
+#### Les 4 vérifications et ce qu'elles prouvent
+
+| Vérification | Résultat | Ce que ça prouve |
+|---|---|---|
+| 1. Mon exercice à la main | 0,742 et 0,580 retrouvés | Le code fait exactement ce que je fais à la main |
+| 2. Série × 10 | Volatilité : 2,29 → 22,9 ; entropie de permutation : 0,742 → 0,742 | Elle est insensible à l'amplitude, donc complémentaire de la volatilité (H2) |
+| 3. Séries A et B | Volatilité : 1 et 1 ; Shannon : 1 et 1 ; **entropie de permutation : A = 0,387, B = 0,834** | C'est la seule des trois mesures qui voit l'ordre des jours |
+| 4. A mélangée | Shannon : 1 → 1 ; entropie de permutation : 0,387 → 0,580 | Le mélange casse la structure : Shannon ne voit rien, l'entropie de permutation le détecte |
+
+| | Volatilité | Shannon | Entropie de permutation |
+|---|---|---|---|
+| Voit l'amplitude des mouvements | ✅ | ❌ | ❌ |
+| Voit l'ordre des jours | ❌ | ❌ | ✅ |
+
+- **Le 0,387 de la série A, à la main** : 8 fenêtres, 2 motifs (③ et ⑤) qui apparaissent 4 fois chacun, donc p = 0,5 chacun. On a p × log₂(p) = 0,5 × (−1) = −0,5 pour chaque motif ; la somme vaut −1, donc **H = 1 bit**, et 1 / 2,585 = **0,387**. La série se comporte comme une pièce équilibrée entre seulement 2 motifs sur les 6 possibles.
+- **Le « possiblement »** : un mélange au hasard pourrait reproduire l'alternance parfaite, mais il n'y a que 2 façons sur 252 de ranger 5 hausses et 5 baisses en alternance, soit moins de 1 % de chances.
+- **Les égalités** : quand deux valeurs d'une fenêtre sont égales, le code considère que la première est la plus petite (`kind="stable"`). **Limite** : une fenêtre plate, comme −1, −1, −1, est classée en « ① montée ». C'est sans conséquence sur de vrais rendements, où les égalités exactes sont rares, mais c'est une bonne réponse à la question des limites de la méthode en entretien.
+
+#### Le mini-défi : le bruit et la vague
+
+| Série | Ma prédiction | Résultat | Explication |
+|---|---|---|---|
+| 10 000 rendements aléatoires (bruit pur) | proche de 1 | **1,000** ✅ | Les 6 motifs apparaissent à fréquences égales : c'est le désordre maximal, comme un marché parfaitement efficient |
+| Une vague régulière (sinusoïde) | proche de 0 | **0,389** | Presque toutes les fenêtres sont des montées (①) ou des descentes (②), à parts à peu près égales. C'est une pièce équilibrée entre 2 motifs, comme la série A : 1 / 2,585 ≈ 0,387. Les rares pics et creux, aux points de retournement, ajoutent le 0,002 restant. |
+
+**Leçon clé** : une entropie de permutation basse ne veut pas forcément dire 0. Avec des fenêtres de 3 jours, une série très régulière qui alterne entre deux motifs plafonne autour de 0,39. L'entropie dépend aussi de la **taille de fenêtre** (*m*), qui est un réglage à choisir et à justifier dans le projet (Phase 3, à noter dans `DECISIONS.md`).
 
 Notebook : `notebooks/02_permutation_entropy.ipynb`

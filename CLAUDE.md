@@ -60,10 +60,14 @@ volatility and correlation? The full scope, hypotheses H1–H5 and safeguards ar
   slicing `x[i:i+3]` (end excluded), `Counter` (like COUNTIF), the assembled function, and check 1.
   Known limitation to mention: in series B, a tied window such as `-1,-1,-1` is classified as "① rise"
   (an artefact of the stable tie-breaking rule); ties are rare in real returns.
-- **Next:** continue the notebook one cell at a time: check 2 (×10), check 3 (A vs B, ask for a
-  prediction first), check 4 (shuffle), then the mini-challenge (noise ≈ 1, sine wave low, predict
-  first). Then complete the journal's "Leçon 2" section, the Phase 1 comprehension check, lesson 3
-  (spectral entropy of a correlation matrix), and the author's own summary notes.
+- 2026-12-08 (desktop): **Lesson 2 complete.** Checks 2–4 done with correct predictions beforehand;
+  hand calculation of A = 0.387 done. In the mini-challenge the author wrote the code himself (with
+  f-strings): noise = 1.000 (predicted ≈ 1), sine wave = 0.389 (predicted ≈ 0). We discussed why the wave
+  is not 0: with m = 3 it is a fair coin between ① and ②. The embedding dimension m is a choice to
+  justify in Phase 3 (log it in `DECISIONS.md`). The journal's "Leçon 2" section is complete.
+- **Next:** lesson 3 (spectral entropy of a correlation matrix: eigenvalues as "how many independent
+  sources of risk", link to H3 and the absorption ratio), taught one small step at a time with concrete
+  images. Then the Phase 1 comprehension check and the author's own summary notes.
 - Teaching style: concrete images, worked tables and step-by-step guidance; prefer simple yes/no
   questions to open fill-in-the-blank prompts. For code, go **one notebook cell at a time**: link each
   piece of code to the hand step the author already knows, and introduce at most one new Python
