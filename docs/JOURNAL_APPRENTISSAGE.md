@@ -250,3 +250,95 @@ C'est la même formule que Shannon, mais appliquée aux **motifs** au lieu des �
 **Leçon clé** : une entropie de permutation basse ne veut pas forcément dire 0. Avec des fenêtres de 3 jours, une série très régulière qui alterne entre deux motifs plafonne autour de 0,39. L'entropie dépend aussi de la **taille de fenêtre** (*m*), qui est un réglage à choisir et à justifier dans le projet (Phase 3, à noter dans `DECISIONS.md`).
 
 Notebook : `notebooks/02_permutation_entropy.ipynb`
+
+---
+
+### Leçon 3 : l'entropie spectrale (14/12/2026)
+
+#### La définition, en une phrase
+
+> **L'entropie spectrale mesure si le risque d'un portefeuille vient de plusieurs sources indépendantes, ou d'une seule.**
+
+Une entropie haute signifie que le risque est réparti et que le portefeuille est vraiment diversifié. Une entropie basse signifie que le risque est concentré : tout dépend d'une seule source.
+
+#### Les images pour comprendre
+
+- **Le prisme** : une lumière blanche paraît d'une seule couleur, mais un prisme la décompose en **spectre**. Le calcul fait de même avec le risque du portefeuille : il le décompose en **sources indépendantes** et mesure leur taille. « Spectrale » veut dire « l'entropie du spectre du risque ».
+- **Le gâteau du risque** : avec *n* actifs, le risque total vaut *n* parts. Le prisme le redécoupe en parts indépendantes, les **valeurs propres** (*eigenvalues*), dont la somme reste égale à *n*.
+- **Les parts du gâteau jouent le rôle des probabilités** : ce sont des nombres entre 0 et 1 dont la somme vaut 1. On leur applique la formule de Shannon, puis on divise par log₂(*n*).
+
+| Leçon | Ce qui joue le rôle de p dans la formule de Shannon |
+|---|---|
+| 1. Shannon | la fréquence de chaque état |
+| 2. Permutation | la fréquence de chaque motif |
+| 3. Spectrale | la part de chaque source de risque indépendante |
+
+#### Les trois mesures du projet
+
+| Mesure | Elle regarde… | Elle répond à la question… |
+|---|---|---|
+| Volatilité | un actif, la taille de ses mouvements | « De combien ça bouge ? » |
+| Entropie de permutation | un actif, l'ordre de ses mouvements | « Ses mouvements suivent-ils des motifs réguliers ? » |
+| Entropie spectrale | un portefeuille, ses sources de risque | « Le risque vient-il de plusieurs sources indépendantes ou d'une seule ? » |
+
+#### Les cas extrêmes et la règle à 2 actifs
+
+- Si tous les actifs bougent exactement ensemble (corrélation = 1), il y a une seule part (3, 0, 0 avec 3 actifs) et l'entropie vaut **0** : c'est **un seul pari**.
+- Si les actifs sont indépendants (corrélation = 0), les parts sont égales (1, 1, 1) et l'entropie vaut **1** : il y a autant de paris que d'actifs.
+- **Avec 2 actifs de corrélation ρ**, les sources ont une taille de 1 + ρ (**le mouvement commun**, « le marché ») et de 1 − ρ (**la différence** entre les deux actifs, qui est la partie diversifiante). Les parts valent donc (1 + ρ)/2 et (1 − ρ)/2.
+
+| Corrélation ρ | Parts | Entropie spectrale |
+|---|---|---|
+| 0 | 50 % / 50 % | 1,00 |
+| 0,3 | 65 % / 35 % | 0,93 |
+| 0,6 | 80 % / 20 % | **0,72** (mon calcul à la main) |
+| 0,9 | 95 % / 5 % | 0,29 |
+| 1 | 100 % / 0 % | 0 |
+
+**Leçon clé** : une corrélation modérée coûte peu en diversification, mais quand les corrélations deviennent élevées, comme en crise, la diversification **s'effondre**. De 0 à 0,3, on perd 7 % ; de 0,6 à 0,9, on perd 60 %. C'est le cœur de **H3**.
+
+#### Les vraies données (in-sample 2006–2015 uniquement, prix en USD)
+
+| | SPY–EFA | SPY–EWL | EFA–EWL | SPY–TLT | SPY–GLD | TLT–GLD |
+|---|---|---|---|---|---|---|
+| Corrélation | 0,92 | 0,81 | 0,90 | **−0,44** | 0,06 | 0,08 |
+
+| Portefeuille | Parts du risque | Entropie spectrale | Nombre effectif de paris |
+|---|---|---|---|
+| Actions uniquement (SPY, EFA, EWL) | 92 %, 6 %, 2 % | **0,30** | ≈ 1,4 |
+| Mon portefeuille (SPY, EWL, GLD) | 62 %, 32 %, 6 % | **0,75** | ≈ 2,3 |
+| Multi-actifs (SPY, TLT, GLD) | 48 %, 34 %, 18 % | **0,94** | ≈ 2,8 |
+
+- **Les marchés d'actions de régions différentes bougent presque ensemble.** Diversifier par région, c'est presque toujours le même pari, « les actions mondiales ».
+- **La corrélation actions–obligations d'État est négative (−0,44)** : c'est la **fuite vers la qualité**. En crise, les investisseurs vendent les actions et achètent des obligations d'État, et les baisses de taux renforcent le mouvement. **Ce n'est pas une loi** : en 2022, avec l'inflation, actions et obligations ont baissé ensemble. Cette année-là est dans la période out-of-sample.
+- **L'or est presque indépendant** des deux autres (corrélation ≈ 0) : c'est une source de risque à part.
+- **Dans mon portefeuille**, SPY et EWL forment un seul gros pari « actions » (62 %), l'or forme un second pari (32 %), et la différence entre SPY et EWL ne pèse que 6 %.
+- **Le nombre effectif de paris** vaut 2 puissance H (H en bits, avant normalisation). C'est le nombre de sources de risque équivalentes de même taille, et c'est l'idée de **H4** (l'Effective Number of Bets de Meucci, en Phase 4).
+- **Méthode** : mon illustration de départ donnait 0,47 pour le portefeuille d'actions, et les données donnent 0,30. **Une intuition se vérifie toujours avec les données.**
+- **Discipline** : même pour une simple exploration, on n'utilise que la période 2006–2015. La période 2016–2026 reste intacte.
+
+**À dire en entretien** : *« Trois ETF d'actions de régions différentes n'équivalent qu'à 1,4 pari indépendant ; actions, obligations et or en valent 2,8. L'entropie spectrale le montre avec un seul chiffre, et elle permet de suivre dans le temps si la diversification tient ou s'effondre en période de crise. »*
+
+#### Python : ce que j'ai appris
+
+| Outil | Ce qu'il fait | Équivalent ou image |
+|---|---|---|
+| `np.array([[1, 0.6], [0.6, 1]])` | Écrit une matrice de corrélation à la main (diagonale = 1, tableau symétrique) | Un tableau Excel |
+| `np.linalg.eigvalsh(C)` | **Le prisme** : renvoie la taille des sources de risque, de la plus petite à la plus grande | Comme `np.argsort`, on n'a pas besoin de savoir comment il calcule |
+| `np.clip(x, 0, None)` | Plancher : remplace les valeurs négatives par 0 | `=MAX(x;0)` |
+| `np.ones((3, 3))` / `np.eye(3)` | Un tableau rempli de 1 (tout bouge ensemble) ; la matrice identité (actifs indépendants) | |
+| `yf.download(...)["Close"]` | Télécharge les prix quotidiens dans un tableau pandas | Une feuille Excel : une ligne par jour, une colonne par ETF |
+| `prices.pct_change().dropna()` | Rendements quotidiens, puis suppression de la première ligne vide | `=B3/B2-1` tiré vers le bas |
+| `returns[["SPY", "TLT"]]` | Sélectionne des colonnes | |
+| `returns[...].corr()` | Calcule la matrice de corrélation | COEFFICIENT.CORRELATION pour toutes les paires |
+
+- **La notation scientifique** : `8.99e-17` vaut 8,99 × 10⁻¹⁷, soit 0,000 000 000 000 000 09. Un résultat en `e-15`, `e-16` ou `e-17` vaut **0** en pratique : c'est une erreur d'arrondi, comme `-0.0`.
+- **Les guillemets** servent à écrire un **texte** (`"SPY"`), et on n'en met **pas** autour d'un **nom de variable** (`myptf`). Avec guillemets, `returns["myptf"]` cherche une colonne qui s'appellerait littéralement « myptf » et provoque une `KeyError`. Sans guillemets, `returns[myptf]` utilise le **contenu** de la variable. C'est la différence entre `="A1"` et `=A1` dans Excel.
+- **Ne pas confondre** le nom de ma variable (`corre`) et le nom d'une fonction (`.corr()`). Si un résultat est déjà rangé dans une variable, on peut le réutiliser directement : `spectral_entropy(corre)`.
+- **Dans un f-string**, seul ce qui est **entre `{` et `}`** est calculé ; le reste est affiché comme du texte. Chaque `{` doit avoir sa `}`.
+- **Une faute de grammaire bloque toute la cellule** : Python relit tout avant d'exécuter. Si une ligne est fautive, aucune ligne n'est exécutée, même les lignes justes, et les variables ne sont pas créées (d'où des `NameError` dans les cellules suivantes). Les soulignements rouges de VS Code signalent ces fautes.
+- **Lire une erreur** : deux lignes suffisent. `Cell In[21], line 3` dit **où**, et la dernière ligne, `KeyError: 'myptf'`, dit **quoi**. Le reste concerne le fonctionnement interne des bibliothèques.
+- **`DNSError` puis « possibly delisted »** : c'est un problème de connexion internet, pas des ETF disparus. Il suffit de relancer la cellule. En Phase 2, les prix seront enregistrés dans `data/` pour ne plus dépendre d'internet.
+- **Ouvrir le projet dans VS Code** : *Fichier → Ouvrir récent*, ou *Fichier → Ouvrir le dossier…* puis `C:\Users\maxma\Projects\entropy-allocation-lab`. Si le `.venv` n'apparaît pas, vérifier le mode restreint (*Trust*), passer par *Select Kernel → Python Environments*, ou utiliser *Python: Select Interpreter → Enter interpreter path*.
+
+Notebook : `notebooks/03_spectral_entropy.ipynb`

@@ -65,13 +65,23 @@ volatility and correlation? The full scope, hypotheses H1–H5 and safeguards ar
   f-strings): noise = 1.000 (predicted ≈ 1), sine wave = 0.389 (predicted ≈ 0). We discussed why the wave
   is not 0: with m = 3 it is a fair coin between ① and ②. The embedding dimension m is a choice to
   justify in Phase 3 (log it in `DECISIONS.md`). The journal's "Leçon 2" section is complete.
-- **Next:** lesson 3 (spectral entropy of a correlation matrix: eigenvalues as "how many independent
-  sources of risk", link to H3 and the absorption ratio), taught one small step at a time with concrete
-  images. Then the Phase 1 comprehension check and the author's own summary notes.
+- 2026-12-14 (desktop): **Lesson 3 (spectral entropy) complete.** Taught with the images of the prism
+  (spectrum of risk) and the risk cake (eigenvalues = sizes of independent sources, shares = p). The
+  author computed the two-asset rule (shares (1±ρ)/2) by hand: ρ = 0.6 gives 0.722. In
+  `notebooks/03_spectral_entropy.ipynb` (in-sample 2006–2015 data, USD), equities only
+  (SPY/EFA/EWL) = 0.30, multi-asset (SPY/TLT/GLD) = 0.94, and the author's own portfolio
+  (SPY/EWL/GLD) = 0.75. Effective number of bets = 2^H was introduced as a teaser for H4. The journal's
+  "Leçon 3" section is complete.
+- **Next:** the Phase 1 comprehension check (interview-style questions on the three measures, one at a
+  time), then the author's own summary notes, then close Phase 1 and start Phase 2 (data pipeline,
+  including a local **cache of prices in `data/`** so that notebooks no longer depend on Yahoo at every
+  run).
 - Teaching style: concrete images, worked tables and step-by-step guidance; prefer simple yes/no
   questions to open fill-in-the-blank prompts. For code, go **one notebook cell at a time**: link each
   piece of code to the hand step the author already knows, and introduce at most one new Python
-  concept per message.
+  concept per message. When the author is stuck on a **syntax or code error**, show the corrected line
+  directly with a before/after table and a short reason, inside the author's own cell; do not ask for
+  extra experiment cells. Progressive hints work for concepts, not for syntax.
 
 ## Technical setup
 
